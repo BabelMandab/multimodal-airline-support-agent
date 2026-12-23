@@ -1,35 +1,43 @@
-# Delivery Roadmap
+# Project Progress
 
-## Day 1 — 30%: Agent foundation
-- [x] Define product scope and safe demo boundary.
-- [x] Build FastAPI service and typed request/response contracts.
-- [x] Implement synthetic airline tools and strict tool registry.
-- [x] Add deterministic demo execution and LLM function-calling path.
-- [x] Add initial unit tests and macOS setup docs.
-- [x] Push as `day-1: foundation + airline tool layer`.
+## Agent foundation — 30% (complete)
+- [x] Define the product scope and demo boundaries.
+- [x] Build the FastAPI service and typed request/response contracts.
+- [x] Implement synthetic airline tools and the strict tool registry.
+- [x] Add deterministic demo execution and the LLM function-calling path.
+- [x] Add initial unit tests and macOS setup instructions.
+- [x] Publish the working backend and tool layer.
 
-## Day 2 — 30%: Customer experience + multimodality
-- [ ] Build responsive customer chat UI and tool-trace display.
-- [ ] Add conversation state and useful context handling.
-- [ ] Add image attachment endpoint for demo travel-document/boarding-pass extraction with clear synthetic-only behaviour.
-- [ ] Add browser microphone input and audio transcription path.
-- [ ] Improve validation, file limits, and user-facing errors.
-- [ ] Add tests for UI API contracts and multimodal failure cases.
-- [ ] Push as `day-2: multimodal interface + conversations`.
+## Customer experience — 30% (next)
+- [ ] Build a responsive customer chat interface and tool-call trace.
+- [ ] Add conversation state and context handling.
+- [ ] Add an image attachment flow for synthetic travel-document examples.
+- [ ] Add browser microphone input and an audio transcription path.
+- [ ] Improve validation, upload limits, and user-facing errors.
+- [ ] Add tests for the interface and multimodal failure cases.
+- [ ] Publish the customer-facing application.
 
-## Day 3 — 40%: Quality + production-minded engineering
-- [ ] Add an evaluation set for intent routing, tool choice, correctness, and abstention.
-- [ ] Add prompt-injection, PII minimisation, and unsafe-action tests.
+## Quality and deployment — 40%
+- [ ] Add an evaluation set for intent routing, tool selection, answer correctness, and abstention.
+- [ ] Add prompt-injection, PII-minimisation, and unsafe-action tests.
 - [ ] Add structured logs, request IDs, and metrics.
-- [ ] Add rate limiting and upload constraints.
-- [ ] Add Dockerfile and Compose for local reproducibility.
+- [ ] Add rate limits and upload constraints.
+- [ ] Add Dockerfile and Compose for reproducible local setup.
 - [ ] Add GitHub Actions for linting and tests.
-- [ ] Finish architecture, threat model, runbook, and demo guide.
-- [ ] Push as `day-3: evaluation + hardening + release`.
+- [ ] Finish the architecture guide, threat model, runbook, and demo instructions.
+- [ ] Publish the hardened application.
 
-## Exit criteria
-- A new developer can run the application from the README.
+## Completion criteria
+- A new developer can run the app by following the README.
 - Tests pass without external model credentials.
 - LLM function calling is optional and isolated behind a provider boundary.
-- Synthetic/demo data is clearly labelled at API and UI boundaries.
-- Any real airline or passenger-data connection remains disabled until authorised credentials, data contracts, authentication, and audit controls exist.
+- Synthetic data is clearly labelled in API responses and the interface.
+- Real airline or passenger-data access stays disabled until authorised credentials, data contracts, authentication, and audit controls are in place.
+
+## Commit style
+Use short, descriptive messages that say what changed, for example:
+- `Add flight status and booking lookup tools`
+- `Build the customer chat interface`
+- `Add evaluation tests and Docker setup`
+
+Avoid calendar-day labels and generic project-management wording in commit messages.
