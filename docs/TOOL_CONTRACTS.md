@@ -1,0 +1,19 @@
+# Tool Contracts — Day 1
+
+All tools are read-only and use synthetic data. The registry is the only path through which the LLM can invoke business functions.
+
+| Tool | Required arguments | Behaviour |
+|---|---|---|
+| `flight_status` | `flight_number`, `travel_date` | Finds a matching row in a tiny deterministic demo schedule. |
+| `booking_lookup` | `booking_reference`, `passenger_last_name` | Looks up a synthetic booking fixture. |
+| `baggage_policy` | `cabin`, `route_type` | Returns a clearly labelled baggage allowance example. |
+| `flight_search` | `origin`, `destination`, `travel_date` | Filters the synthetic demo schedule. |
+
+## Guardrails
+
+- Tool names are allow-listed in `app/tools/registry.py`.
+- JSON schemas reject unknown properties.
+- Pydantic validates tool arguments at execution time.
+- Unknown tools return an error object and are not executed.
+- No tools exist for cancellation, refund, rebooking, seat changes, check-in, payment, or ticket issuance.
+- Production booking lookup must authenticate the passenger the demo surname check is not an identity-verification mechanism.
