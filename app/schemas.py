@@ -17,9 +17,11 @@ class ToolExecution(BaseModel):
 class ChatResponse(BaseModel):
     conversation_id: str
     answer: str
-    tools_used: list[ToolExecution] = []
+    tools_used: list[ToolExecution] = Field(default_factory=list)
     provider: str
     model: str
+    context_messages: int = 0
+    attachment_processed: bool = False
 
 
 class FlightStatusInput(BaseModel):

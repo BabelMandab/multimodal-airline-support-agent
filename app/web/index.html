@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Airline Support</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#26364f;--text:#edf3ff;--muted:#9aa9c0;--accent:#8ab4ff;--green:#67d6a5;--orange:#f5bd6b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#172744 0,#0b1220 42%);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1240px;margin:auto;padding:28px 22px 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#81aaff,#6ad6bb);display:grid;place-items:center;color:#0b1727;font-size:22px;font-weight:900}.brand h1{font-size:18px;margin:0}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;border:1px solid var(--line);border-radius:99px;padding:7px 12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #67d6a566}.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px}.card{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 55px #0003}.side{padding:19px}.side h2{font-size:14px;margin:0 0 4px}.muted{color:var(--muted)}.small{font-size:12px}.notice{font-size:12px;color:#f7d8a6;background:#362a1b;border:1px solid #6b5030;border-radius:11px;padding:11px;margin:14px 0 18px}.quick{display:grid;gap:9px;margin-top:12px}.quick button{width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 11px;color:var(--text);font-size:12px}.quick button:hover{border-color:#739ce1}.sidefoot{border-top:1px solid var(--line);margin-top:20px;padding-top:15px;font-size:11px;color:var(--muted)}.chat{min-height:690px;display:flex;flex-direction:column;overflow:hidden}.chathead{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.chathead h2{font-size:15px;margin:0}.chathead p{margin:2px 0 0;font-size:12px;color:var(--muted)}.quiet{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:8px 10px;font-size:12px}.messages{flex:1;min-height:440px;max-height:610px;overflow:auto;padding:22px 22px 10px}.welcome{max-width:620px;margin:30px auto;text-align:center}.welcomeicon{height:54px;width:54px;border-radius:18px;background:#223858;display:grid;place-items:center;margin:0 auto 15px;font-size:25px}.welcome h3{font-size:21px;margin:0 0 8px}.welcome p{color:var(--muted);font-size:13px;margin:0 auto 18px;max-width:480px}.promptrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.promptrow button{background:#17263d;color:#c9d9f1;border:1px solid #314561;border-radius:999px;padding:8px 11px;font-size:11px}.bubble{max-width:min(82%,700px);padding:13px 15px;margin:10px 0 14px;border:1px solid var(--line);border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}.user{background:#203654;margin-left:auto;border-color:#34577f}.assistant{background:#111d30;margin-right:auto}.bubble .meta{display:block;color:var(--muted);font-size:10px;margin-top:8px}.tools{margin-top:10px;border-top:1px solid #31425c;padding-top:9px}.tool{font-size:11px;color:#b9c9e2;background:#182a43;border-radius:7px;padding:7px 9px;margin-top:6px}.composer{border-top:1px solid var(--line);padding:15px 17px 13px}.attachpreview{display:none;align-items:center;gap:9px;margin-bottom:10px;padding:8px;background:#17243a;border:1px solid var(--line);border-radius:10px;font-size:12px}.attachpreview img{width:42px;height:42px;object-fit:cover;border-radius:7px}.composebox{display:flex;align-items:flex-end;gap:9px;background:#0c1627;border:1px solid #344863;border-radius:14px;padding:9px}.composebox textarea{flex:1;min-height:42px;max-height:140px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);padding:8px 6px}.iconbtn{border:1px solid var(--line);background:#182840;color:#c7d7f0;border-radius:10px;height:39px;min-width:40px;padding:0 10px}.iconbtn.active{background:#51303a;border-color:#a55a69;color:#fff}.send{height:39px;padding:0 17px;border:0;border-radius:10px;background:#8ab4ff;color:#101a2a;font-weight:700}.send:disabled{opacity:.55;cursor:wait}.hint{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;margin-top:8px;gap:10px}.error{color:#ffaa9f}.fileinput{display:none}.footer{font-size:11px;color:#8090a7;text-align:center;margin-top:17px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{order:2}.chat{min-height:640px}.messages{max-height:none;min-height:420px}.side .quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.shell{padding:17px 11px}.top{align-items:flex-start}.status{font-size:10px;padding:6px 9px}.brand h1{font-size:16px}.side{padding:15px}.chathead{padding:14px}.messages{padding:15px 12px 8px}.bubble{max-width:94%}.composer{padding:11px}.iconbtn{min-width:36px;padding:0 8px}.send{padding:0 13px}.side .quick{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+  <div class="brand"><div class="logo">✈</div><div><h1>Airline Support</h1><p>Flight help, booking details and travel information</p></div></div>
+  <div class="status"><span class="dot"></span><span id="provider">Connecting…</span></div>
+</header>
+<div class="layout">
+<aside class="card side">
+  <h2>How can I help?</h2><div class="muted small">Choose a common request to get started.</div>
+  <div class="notice">Demo environment — flight and booking details are fictional. Do not enter real passenger information.</div>
+  <div class="small muted">QUICK REQUESTS</div>
+  <div class="quick">
+    <button data-prompt="Check flight AI202 on 2026-12-24">✈ Check a flight</button>
+    <button data-prompt="Look up booking A1B2C3, surname Sharma">⌕ Find a booking</button>
+    <button data-prompt="What is the economy domestic baggage allowance?">▣ Baggage allowance</button>
+    <button data-prompt="Find flights from DEL to BOM on 2026-12-24">⌁ Search flights</button>
+  </div>
+  <div class="sidefoot">Voice input uses your browser’s speech recognition where available. Image analysis requires a vision-capable model. Attachments are processed in memory and are not saved by this demo.</div>
+</aside>
+<section class="card chat">
+  <div class="chathead"><div><h2>Support conversation</h2><p id="conversationLabel">New conversation · context stays while the server is running</p></div><button class="quiet" id="newChat">＋ New chat</button></div>
+  <div class="messages" id="messages"><div class="welcome" id="welcome"><div class="welcomeicon">✈</div><h3>Welcome aboard</h3><p>Ask about a flight, a demo booking, or baggage allowance. You can also use your microphone or attach a travel image.</p><div class="promptrow"><button data-prompt="Check flight AI202 on 2026-12-24">Check flight AI202</button><button data-prompt="What is the economy domestic baggage allowance?">Baggage rules</button></div></div></div>
+  <div class="composer">
+    <div class="attachpreview" id="attachPreview"><img id="previewImage" alt="Selected image preview"><span id="fileName"></span><button class="quiet" id="removeImage">Remove</button></div>
+    <div class="composebox">
+      <input class="fileinput" id="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
+      <button class="iconbtn" id="attachBtn" title="Attach an image" aria-label="Attach an image">＋</button>
+      <button class="iconbtn" id="micBtn" title="Use voice input" aria-label="Use voice input">🎙</button>
+      <textarea id="message" placeholder="Type your message…" rows="1"></textarea>
+      <button class="send" id="sendBtn">Send</button>
+    </div>
+    <div class="hint"><span id="hintText">Enter to send · Shift + Enter for a new line</span><span>JPEG / PNG / WEBP · max 5 MB</span></div>
+  </div>
+</section>
+</div>
+<div class="footer">Prototype only · synthetic airline information · no booking changes are available</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let conversationId = sessionStorage.getItem("airlineConversationId") || null;
+let selectedFile = null;
+let recognition = null;
+let busy = false;
+
+function appendBubble(text, who, tools = [], meta = "") {
+  const wrap = document.createElement("div");
+  wrap.className = "bubble " + who;
+  wrap.textContent = text;
+  if (meta) {
+    const label = document.createElement("span");
+    label.className = "meta";
+    label.textContent = meta;
+    wrap.appendChild(label);
+  }
+  if (tools.length) {
+    const box = document.createElement("div");
+    box.className = "tools";
+    const title = document.createElement("div");
+    title.className = "meta";
+    title.textContent = "TOOLS USED";
+    box.appendChild(title);
+    for (const item of tools) {
+      const row = document.createElement("div");
+      row.className = "tool";
+      row.textContent = item.name + " · " + item.status;
+      box.appendChild(row);
+    }
+    wrap.appendChild(box);
+  }
+  $("welcome")?.remove();
+  $("messages").appendChild(wrap);
+  $("messages").scrollTop = $("messages").scrollHeight;
+}
+
+function setBusy(value) {
+  busy = value;
+  $("sendBtn").disabled = value;
+  $("sendBtn").textContent = value ? "…" : "Send";
+}
+
+async function requestChat() {
+  if (busy) return;
+  const message = $("message").value.trim();
+  if (!message && !selectedFile) return;
+  setBusy(true);
+  $("hintText").textContent = "Preparing your request…";
+  if (message) appendBubble(message, "user");
+  else appendBubble("Please describe the attached image.", "user");
+  const file = selectedFile;
+  const filename = file ? file.name : "";
+  $("message").value = "";
+  $("attachPreview").style.display = "none";
+  selectedFile = null;
+
+  try {
+    let response;
+    if (file) {
+      const body = new FormData();
+      body.append("image", file);
+      body.append("message", message || "Please describe this travel-related image.");
+      if (conversationId) body.append("conversation_id", conversationId);
+      response = await fetch("/api/chat/attachment", { method: "POST", body });
+    } else {
+      response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message, conversation_id: conversationId})
+      });
+    }
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "The request could not be completed.");
+    conversationId = data.conversation_id;
+    sessionStorage.setItem("airlineConversationId", conversationId);
+    $("conversationLabel").textContent = "Conversation " + conversationId.slice(0, 8) + " · " + data.context_messages + " earlier messages in context";
+    appendBubble(data.answer, "assistant", data.tools_used || [], data.provider + " · " + data.model);
+    $("hintText").textContent = file && !data.attachment_processed
+      ? "Image received; demo mode cannot interpret it. Use a vision-capable model for analysis."
+      : "Ready";
+  } catch (error) {
+    appendBubble("Sorry, the request failed: " + error.message, "assistant");
+    $("hintText").textContent = "Please check the server and try again.";
+    $("hintText").classList.add("error");
+  } finally {
+    setBusy(false);
+  }
+}
+
+$("sendBtn").addEventListener("click", requestChat);
+$("message").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    requestChat();
+  }
+});
+document.querySelectorAll("[data-prompt]").forEach(button => {
+  button.addEventListener("click", () => {
+    $("message").value = button.dataset.prompt;
+    requestChat();
+  });
+});
+
+$("attachBtn").onclick = () => $("imageFile").click();
+$("imageFile").onchange = () => {
+  const file = $("imageFile").files[0];
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    alert("Choose a JPEG, PNG, or WEBP image.");
+    $("imageFile").value = "";
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Image must be 5 MB or smaller.");
+    $("imageFile").value = "";
+    return;
+  }
+  selectedFile = file;
+  $("previewImage").src = URL.createObjectURL(file);
+  $("fileName").textContent = file.name;
+  $("attachPreview").style.display = "flex";
+};
+$("removeImage").onclick = () => {
+  selectedFile = null;
+  $("imageFile").value = "";
+  $("attachPreview").style.display = "none";
+};
+
+$("newChat").onclick = async () => {
+  if (conversationId) {
+    try { await fetch("/api/conversations/" + encodeURIComponent(conversationId), {method: "DELETE"}); } catch (_) {}
+  }
+  conversationId = null;
+  sessionStorage.removeItem("airlineConversationId");
+  $("messages").innerHTML = "";
+  const welcome = document.createElement("div");
+  welcome.className = "welcome";
+  welcome.id = "welcome";
+  welcome.innerHTML = '<div class="welcomeicon">✈</div><h3>Welcome aboard</h3><p>Ask about a flight, a demo booking, or baggage allowance.</p>';
+  $("messages").appendChild(welcome);
+  $("conversationLabel").textContent = "New conversation · context stays while the server is running";
+};
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.onstart = () => {
+    $("micBtn").classList.add("active");
+    $("hintText").textContent = "Listening… speak now";
+  };
+  recognition.onresult = event => {
+    let transcript = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) transcript += event.results[i][0].transcript;
+    $("message").value = transcript;
+  };
+  recognition.onerror = event => { $("hintText").textContent = "Voice input error: " + event.error; };
+  recognition.onend = () => {
+    $("micBtn").classList.remove("active");
+    $("hintText").textContent = "Voice captured · review and send";
+  };
+  $("micBtn").onclick = () => {
+    try { recognition.start(); } catch (_) { recognition.stop(); }
+  };
+} else {
+  $("micBtn").onclick = () => { $("hintText").textContent = "Voice recognition is not supported in this browser. Try Chrome."; };
+}
+
+fetch("/health").then(r => r.json()).then(data => {
+  $("provider").textContent = data.provider + " mode · online";
+}).catch(() => {
+  $("provider").textContent = "API unavailable";
+});
+</script>
+</body>
+</html>
