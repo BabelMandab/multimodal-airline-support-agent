@@ -27,7 +27,7 @@ jobs:
       - name: Compile Python files
         run: python -m compileall -q app evaluation
       - name: Run unit and API tests
-        run: pytest -q
+        run: python -m pytest -q
       - name: Run deterministic agent evaluation
         run: python -m evaluation.run_evaluation
       - name: Build container image

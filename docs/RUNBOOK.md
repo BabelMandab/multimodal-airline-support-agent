@@ -15,7 +15,7 @@ Open the UI at `http://127.0.0.1:8000`, API docs at `/docs`, health at `/health`
 ## Run checks
 
 ```bash
-pytest -q
+python -m pytest -q
 python -m compileall -q app evaluation
 python evaluation/run_evaluation.py
 ```

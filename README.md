@@ -80,7 +80,7 @@ Set `LLM_PROVIDER=ollama` and `OLLAMA_MODEL=llama3.2:3b` in `.env`. For image un
 ## Tests and evaluation
 
 ```bash
-pytest -q
+python -m pytest -q
 python -m compileall -q app evaluation
 python -m evaluation.run_evaluation
 ```
