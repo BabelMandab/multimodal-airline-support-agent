@@ -23,7 +23,7 @@ def _demo_run(message: str):
     lower = text.lower()
     calls: list[ToolExecution] = []
 
-    flight_match = re.search(r"\b[A-Z]{1,3}\s?\d{2,4}\b", text, re.I)
+    flight_match = re.search(r"\b(?!(?:ON|AT|IN|TO|BY|FOR)\b)[A-Z]{2,3}\s?\d{2,4}\b", text, re.I)
     travel_date = _date_in(text)
     if flight_match and any(
         word in lower for word in ("flight", "status", "gate", "terminal", "departure", "arrival", "delayed", "check")
@@ -116,7 +116,7 @@ def run_agent(
         if any(term in message.lower() for term in ("gate", "terminal", "arrival", "departure", "what time", "is it delayed")):
             for prior in reversed(history or []):
                 prior_text = prior.get("content", "")
-                if prior.get("role") == "user" and _date_in(prior_text) and re.search(r"\b[A-Z]{1,3}\s?\d{2,4}\b", prior_text, re.I):
+                if prior.get("role") == "user" and _date_in(prior_text) and re.search(r"\b(?!(?:ON|AT|IN|TO|BY|FOR)\b)[A-Z]{2,3}\s?\d{2,4}\b", prior_text, re.I):
                     current = prior_text + " " + message
                     break
         answer, calls, model = _demo_run(current)
