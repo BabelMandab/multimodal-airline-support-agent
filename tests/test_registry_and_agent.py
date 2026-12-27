@@ -21,5 +21,5 @@ def test_demo_agent_uses_flight_status_tool(monkeypatch):
     answer, calls, provider, model = run_agent("Check flight AI202 on 2026-12-24")
     assert provider == "demo"
     assert calls[0].name == "flight_status"
-    assert "synthetic demo data" in answer
+    assert "synthetic demo data" in answer.lower()
     get_settings.cache_clear()

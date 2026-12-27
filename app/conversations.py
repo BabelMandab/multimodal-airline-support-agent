@@ -35,6 +35,8 @@ class ConversationStore:
             self._purge_expired()
             key = conversation_id or str(uuid4())
             if key not in self._items:
+                while len(self._items) >= self.max_conversations:
+                    self._items.popitem(last=False)
                 self._items[key] = Conversation()
             self._items.move_to_end(key)
             item = self._items[key]

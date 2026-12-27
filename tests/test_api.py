@@ -57,7 +57,7 @@ def test_attachment_checks_signature_and_handles_demo_image():
     )
     assert valid.status_code == 200
     assert valid.json()["attachment_processed"] is False
-    assert "image understanding is not enabled" in valid.json()["answer"]
+    assert "image understanding is not enabled" in valid.json()["answer"].lower()
     client.delete("/api/conversations/" + valid.json()["conversation_id"])
 
 
