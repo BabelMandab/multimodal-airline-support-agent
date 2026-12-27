@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     max_tool_rounds: int = 4
+    rate_limit_requests: int = 60
+    rate_limit_window_seconds: int = 60
+    max_request_bytes: int = 5 * 1024 * 1024 + 64 * 1024
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

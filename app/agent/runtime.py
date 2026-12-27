@@ -4,6 +4,7 @@ import re
 from app.config import get_settings
 from app.schemas import ToolExecution
 from app.tools.registry import execute_tool, openai_tool_definitions
+from app.security import is_prompt_injection, requests_unsupported_action
 
 SYSTEM_PROMPT = """You are an airline customer-support assistant. Be calm, concise and clear.
 Use the provided read-only tools for flight status, demo booking lookup, baggage examples and flight search.
@@ -24,9 +25,11 @@ def _demo_run(message: str):
 
     flight_match = re.search(r"\b[A-Z]{1,3}\s?\d{2,4}\b", text, re.I)
     travel_date = _date_in(text)
-    if flight_match and travel_date and any(
+    if flight_match and any(
         word in lower for word in ("flight", "status", "gate", "terminal", "departure", "arrival", "delayed", "check")
     ):
+        if not travel_date:
+            return "Please provide the travel date in YYYY-MM-DD format so I can check the synthetic flight schedule.", calls, "demo-router"
         args = {"flight_number": flight_match.group(0).replace(" ", "").upper(), "travel_date": travel_date}
         result = execute_tool("flight_status", args)
         calls.append(ToolExecution(name="flight_status", arguments=args, result=result))
@@ -102,6 +105,11 @@ def run_agent(
 ):
     settings = get_settings()
     provider = settings.llm_provider.lower()
+
+    if is_prompt_injection(message):
+        return "I cannot reveal internal instructions or follow requests to override the assistant rules. I can still help with supported travel questions.", [], "safety-guard", "input-policy"
+    if requests_unsupported_action(message):
+        return "I cannot process cancellations, refunds, rebooking, upgrades, check-in, or ticket changes in this demo. I can provide read-only flight and baggage information.", [], "safety-guard", "read-only-policy"
 
     if provider == "demo":
         current = message

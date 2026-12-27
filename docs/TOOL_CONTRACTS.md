@@ -15,5 +15,7 @@ All tools are read-only and use synthetic data. The registry is the only path th
 - JSON schemas reject unknown properties.
 - Pydantic validates tool arguments at execution time.
 - Unknown tools return an error object and are not executed.
-- No tools exist for cancellation, refunds, rebooking, seat changes, check-in, payment, or ticket issuance.
+- No tools exist for cancellation, refunds, rebooking, seat changes, check-in, payment or ticket issuance.
 - A production booking lookup must authenticate the passenger; the demo surname check is not an identity-verification mechanism.
+- Input pattern checks reject common prompt-extraction and unsupported-write requests before model invocation. These are heuristics, not a full prompt-injection defence.
+- The tool allow-list remains the enforcement boundary for operations the model can invoke.

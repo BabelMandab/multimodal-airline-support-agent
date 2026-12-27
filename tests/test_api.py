@@ -59,3 +59,18 @@ def test_attachment_checks_signature_and_handles_demo_image():
     assert valid.json()["attachment_processed"] is False
     assert "image understanding is not enabled" in valid.json()["answer"]
     client.delete("/api/conversations/" + valid.json()["conversation_id"])
+
+
+
+def test_requests_include_a_request_id_header():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert len(response.headers["X-Request-ID"]) == 32
+
+
+def test_metrics_endpoint_exposes_aggregated_counts():
+    client.get("/health")
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert response.json()["requests_total"] >= 1
+    assert "average_latency_ms" in response.json()

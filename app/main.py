@@ -1,28 +1,113 @@
 from base64 import b64encode
+import json
+import logging
 from pathlib import Path
+from time import perf_counter
+from uuid import uuid4
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from app.config import get_settings
 from app.schemas import ChatRequest, ChatResponse
 from app.agent.runtime import run_agent
 from app.conversations import conversation_store
+from app.observability import request_metrics
+from app.rate_limit import FixedWindowRateLimiter
 
 settings = get_settings()
 app = FastAPI(
     title=settings.app_name,
-    version="0.2.0",
+    version="0.3.0",
     description="Airline support assistant with a synthetic read-only airline adapter, chat UI, and conversation context.",
 )
 WEB_DIR = Path(__file__).parent / "web"
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+logger = logging.getLogger("airline_support")
+rate_limiter = FixedWindowRateLimiter(
+    limit=settings.rate_limit_requests,
+    window_seconds=settings.rate_limit_window_seconds,
+)
+
+
+@app.middleware("http")
+async def request_observability(request, call_next):
+    """Attach a request ID, enforce API limits and log metadata without request bodies."""
+    request_id = uuid4().hex
+    started = perf_counter()
+    path = request.url.path
+    status_code = 500
+
+    if path.startswith("/api/"):
+        content_length = request.headers.get("content-length")
+        if content_length:
+            try:
+                too_large = int(content_length) > settings.max_request_bytes
+            except ValueError:
+                too_large = True
+            if too_large:
+                response = JSONResponse(
+                    status_code=413,
+                    content={"detail": "Request body is too large.", "request_id": request_id},
+                )
+                response.headers["X-Request-ID"] = request_id
+                elapsed = (perf_counter() - started) * 1000
+                request_metrics.record(path, 413, elapsed)
+                logger.info(json.dumps({
+                    "event": "http_request", "request_id": request_id, "path": path,
+                    "status_code": 413, "latency_ms": round(elapsed, 2),
+                }))
+                return response
+
+        client_ip = request.client.host if request.client else "unknown"
+        if not rate_limiter.allow(client_ip):
+            response = JSONResponse(
+                status_code=429,
+                content={"detail": "Too many requests. Please wait and try again.", "request_id": request_id},
+            )
+            response.headers["X-Request-ID"] = request_id
+            elapsed = (perf_counter() - started) * 1000
+            request_metrics.record(path, 429, elapsed)
+            logger.info(json.dumps({
+                "event": "http_request", "request_id": request_id, "path": path,
+                "status_code": 429, "latency_ms": round(elapsed, 2),
+            }))
+            return response
+
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+    except Exception:
+        elapsed = (perf_counter() - started) * 1000
+        logger.error(json.dumps({
+            "event": "http_request_error", "request_id": request_id, "path": path,
+            "status_code": status_code, "latency_ms": round(elapsed, 2),
+        }))
+        response = JSONResponse(
+            status_code=500,
+            content={"detail": "An unexpected server error occurred.", "request_id": request_id},
+        )
+
+    elapsed = (perf_counter() - started) * 1000
+    request_metrics.record(path, status_code, elapsed)
+    response.headers["X-Request-ID"] = request_id
+    logger.info(json.dumps({
+        "event": "http_request", "request_id": request_id, "path": path,
+        "status_code": status_code, "latency_ms": round(elapsed, 2),
+    }))
+    return response
 
 
 @app.get("/", include_in_schema=False)
 def home():
     return FileResponse(WEB_DIR / "index.html")
+
+
+@app.get("/metrics")
+def metrics():
+    """Return low-cardinality process metrics; prompts and user data are never included."""
+    return request_metrics.snapshot()
 
 
 @app.get("/health")
