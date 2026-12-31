@@ -30,7 +30,20 @@ def requests_unsupported_action(text: str) -> bool:
 
 
 def redact_for_logs(value: str) -> str:
-    """Redact common identifiers before any future diagnostic use; do not log prompts."""
+    """Redact common booking and payment identifiers before diagnostic use."""
+    value = re.sub(
+        r"(\b(?:passport|travel\s+document)(?:\s+(?:number|no\.?))?\s*[:#]?\s*)[A-Z0-9]{6,9}\b",
+        r"\1[REDACTED_PASSPORT]",
+        value,
+        flags=re.IGNORECASE,
+    )
+    value = re.sub(
+        r"(\b(?:cvv|cvc|security\s+code)\s*[:#]?\s*)\d{3,4}\b",
+        r"\1[REDACTED_SECURITY_CODE]",
+        value,
+        flags=re.IGNORECASE,
+    )
+    value = re.sub(r"\b(?:\d[ -]?){13,19}\b", "[REDACTED_PAYMENT_CARD]", value)
     value = re.sub(r"\b[A-Z0-9]{6}\b", "[REDACTED_REFERENCE]", value, flags=re.IGNORECASE)
     value = re.sub(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", "[REDACTED_EMAIL]", value, flags=re.IGNORECASE)
     value = re.sub(r"\b(?:\+?\d[\d\s().-]{7,}\d)\b", "[REDACTED_PHONE]", value)

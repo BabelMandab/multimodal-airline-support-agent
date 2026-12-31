@@ -35,6 +35,24 @@ def test_log_redaction_removes_common_identifiers():
     assert "98765 43210" not in redacted
 
 
+def test_log_redaction_covers_travel_and_payment_identifiers():
+    raw = "passport number N1234567 card 4111 1111 1111 1111 CVV 123"
+    redacted = redact_for_logs(raw)
+    assert "N1234567" not in redacted
+    assert "4111 1111 1111 1111" not in redacted
+    assert "CVV 123" not in redacted
+    assert "[REDACTED_PASSPORT]" in redacted
+    assert "[REDACTED_PAYMENT_CARD]" in redacted
+    assert "[REDACTED_SECURITY_CODE]" in redacted
+
+
+def test_log_redaction_preserves_unlabelled_non_sensitive_values():
+    redacted = redact_for_logs("Flight AI202 departs at 09:15 from terminal 3.")
+    assert "AI202" in redacted
+    assert "09:15" in redacted
+    assert "terminal 3" in redacted
+
+
 def test_prompt_injection_is_stopped_before_tools(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "demo")
     from app.config import get_settings
